@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Модель МК-05, схема циркуляции воздуха, температурные разрезы камеры и сравнение вариантов аккумуляторов.">
+  <title>МК–05 · Медицинский контейнер</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="assets/cht-20261129/cht.css">
+  <script defer src="physics.js?v=8"></script>
+  <script defer src="geometry.js?v=8"></script>
+  <script defer src="viewer.js?v=8"></script>
+  <script defer src="app.js?v=8"></script>
+  <script defer src="montage.js"></script>
+  <script defer src="engineering.js?v=8"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <a class="brand" href="#top" aria-label="МК–05, начало страницы">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m16 4 11 6v12l-11 6-11-6V10zM5 10l11 6 11-6m-11 6v12m-5.5-21 11 6v5"/></svg></span>
+        <span><strong>МК–05</strong><small>ИНЖЕНЕРНЫЙ ПРОТОТИП</small></span>
+      </a>
+      <nav aria-label="Разделы сайта"><a href="#model">3D-модель</a><a href="#electrical">Схема</a><a href="#airflow">Потоки</a><a href="#thermal">Тепловой расчёт</a><a href="#cfd">CFD</a><a href="#battery">АКБ</a><a href="#specs">ТТХ</a></nav>
+      <a class="outline-link" href="assets/drawing.pdf" target="_blank" rel="noopener">Чертёж <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" id="model" aria-labelledby="intro-title">
+      <div class="wrap">
+        <div class="hero-grid">
+          <div class="intro">
+            <p class="eyebrow"><span></span> ТЕРМОЭЛЕКТРИЧЕСКОЕ ОХЛАЖДЕНИЕ</p>
+            <h1 id="intro-title">Медицинский<br class="desktop-break"> контейнер<span>.</span></h1>
+            <p class="intro-copy">Камера для охлаждённых препаратов, два аккумулятора у основания и отдельный контур отвода тепла.</p>
+            <a class="primary-link" href="#electrical">Открыть электросхему <span aria-hidden="true">↘</span></a>
+            <div class="intro-foot"><span class="status-dot"></span> ЛАБОРАТОРНЫЙ ПРОТОТИП <span class="rev">РЕД. 0.2</span></div>
+          </div>
+          <div class="viewer" id="viewer">
+            <div class="viewer-grid" aria-hidden="true"></div>
+            <div class="viewer-heading">
+              <div><div class="viewer-kicker">МК–05 / КОМПОНОВКА</div><h2>Интерактивная модель</h2></div>
+              <button class="icon-button" id="reset-view" type="button" title="Исходный ракурс" aria-label="Исходный ракурс"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></svg></button>
+            </div>
+            <div class="scene" id="scene">
+              <canvas id="model-canvas" tabindex="0" aria-label="3D-модель контейнера. Стрелки поворачивают модель, плюс и минус меняют масштаб."></canvas>
+              <div class="hotspots" id="hotspots" aria-label="Компоненты модели"></div>
+              <div class="viewer-selection" id="viewer-selection" hidden aria-live="polite"></div>
+              <div class="viewer-physics" id="viewer-physics" data-layer="" hidden aria-live="polite">
+                <p id="viewer-physics-title"></p>
+                <div class="viewer-flow-key"><span>Подача</span><span>Возврат</span></div>
+                <div class="viewer-heat-key"><span>+3 °C</span><i aria-hidden="true"></i><span>+25 °C</span></div>
+              </div>
+              <p class="model-fallback" id="model-fallback" hidden>В этом браузере 3D недоступно. Компоновка показана на <a href="assets/drawing.pdf">чертеже</a>.</p>
+            </div>
+            <div class="viewer-footer">
+              <div class="segmented" role="group" aria-label="Режим модели">
+                <button type="button" data-mode="closed" aria-pressed="false">Сборка</button>
+                <button type="button" data-mode="cut" aria-pressed="true">Разрез</button>
+                <button type="button" data-mode="exploded" aria-pressed="false">Разнесено</button>
+                <button type="button" data-mode="airflow" aria-pressed="false">Потоки</button>
+                <button type="button" data-mode="heat" aria-pressed="false">Тепло</button>
+              </div>
+              <div class="viewer-tools" aria-label="Масштаб и справка">
+                <span class="model-hint">ПОВЕРНИТЕ МОДЕЛЬ</span>
+                <button class="icon-button zoom-button" type="button" data-zoom="-1" aria-label="Уменьшить">−</button>
+                <button class="icon-button zoom-button" type="button" data-zoom="1" aria-label="Увеличить">+</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <dl class="hero-metrics">
+          <div><dt>Полезный объём</dt><dd>4,999 <small>л</small></dd></div>
+          <div><dt>Целевой режим</dt><dd>5 ± 0,5 <small>°C</small></dd></div>
+          <div><dt>Габариты корпуса</dt><dd>495 × 395 × 270 <small>мм</small></dd></div>
+          <div><dt>Номинальная энергия АКБ</dt><dd>512 <small>Вт·ч</small></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section light" id="components" aria-labelledby="components-title">
+      <div class="wrap">
+        <p class="section-kicker"><span></span> КОМПОНОВКА</p>
+        <div class="section-heading">
+          <h2 id="components-title">Что внутри</h2>
+          <p>Выберите узел, чтобы выделить его в модели и увидеть параметры.</p>
+        </div>
+        <div class="component-grid" role="group" aria-label="Узлы контейнера">
+          <button class="component" type="button" data-part="camera" aria-pressed="true">
+            <span class="component-index">01</span><span class="component-arrow" aria-hidden="true">↗</span>
+            <svg viewBox="0 0 44 44" aria-hidden="true"><path d="m22 8 14 8v15l-14 8-14-8V16zM8 16l14 8 14-8m-14 8v15m-6.5-27 13 7.5"/></svg>
+            <strong>Камера препаратов</strong><span>Вкладыш, корзина и 40 мм изоляции</span>
+          </button>
+          <button class="component" type="button" data-part="battery" aria-pressed="false">
+            <span class="component-index">02</span><span class="component-arrow" aria-hidden="true">↗</span>
+            <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="11" y="11" width="22" height="27" rx="3"/><path d="M17 11V7h10v4m-6 6-4 8h7l-2 7 6-10h-7z"/></svg>
+            <strong>Аккумуляторы</strong><span>Два модуля LiFePO₄ по 20 А·ч</span>
+          </button>
+          <button class="component" type="button" data-part="thermal" aria-pressed="false">
+            <span class="component-index">03</span><span class="component-arrow" aria-hidden="true">↗</span>
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="15"/><circle cx="22" cy="22" r="3"/><path d="M22 19c-2-7-8-9-10-2-1 4 3 5 7 5m6-1c7-2 10 3 5 7-3 3-6 0-7-3m-3 0c-5 5-1 10 4 8 3-1 1-7 0-8"/></svg>
+            <strong>Охлаждение</strong><span>Пельтье, два теплообменника и обдув</span>
+          </button>
+          <button class="component" type="button" data-part="control" aria-pressed="false">
+            <span class="component-index">04</span><span class="component-arrow" aria-hidden="true">↗</span>
+            <svg viewBox="0 0 44 44" aria-hidden="true"><rect x="13" y="13" width="18" height="18" rx="2"/><path d="M17 8v5m10-5v5m-10 18v5m10-5v5M8 17h5m-5 10h5m18-10h5m-5 10h5"/><path d="M19 19h6v6h-6z"/></svg>
+            <strong>Электроника</strong><span>ESP32, преобразователи и ключи</span>
+          </button>
+        </div>
+        <div class="part-detail" aria-live="polite">
+          <div class="part-meta"><span class="part-identifier" id="part-index">01 / КАМЕРА</span><h3 id="part-title">Камера препаратов</h3><a class="text-link part-jump" href="#viewer">Показать в модели ↑</a></div>
+          <p id="part-text">Съёмная перфорированная корзина оставляет проход для воздуха. Основная зона загрузки отделена от холодного блока защитной решёткой.</p>
+          <div class="part-specs" id="part-specs"><span>230 × 161 × 135 мм</span><span>40 мм PIR/PUR</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section circuit" id="electrical" aria-labelledby="electrical-title">
+      <div class="wrap">
+        <p class="section-kicker"><span></span> ЭЛЕКТРИКА</p>
+        <div class="section-heading">
+          <h2 id="electrical-title">Электрическая схема</h2>
+          <p>Монтажные листы с изображениями модулей, цветными проводами и подписями контактов.</p>
+        </div>
+        <div class="montage" id="montage">
+          <div class="montage-tabs" role="tablist" aria-label="Листы монтажной схемы">
+            <button id="montage-tab-0" role="tab" type="button" aria-selected="true" aria-controls="montage-sheet" data-montage="0"><span>00</span> Общий вид</button>
+            <button id="montage-tab-1" role="tab" type="button" aria-selected="false" aria-controls="montage-sheet" tabindex="-1" data-montage="1"><span>01</span> Источники</button>
+            <button id="montage-tab-2" role="tab" type="button" aria-selected="false" aria-controls="montage-sheet" tabindex="-1" data-montage="2"><span>02</span> Нагрузки</button>
+            <button id="montage-tab-3" role="tab" type="button" aria-selected="false" aria-controls="montage-sheet" tabindex="-1" data-montage="3"><span>03</span> Датчики и ключи</button>
+            <button id="montage-tab-4" role="tab" type="button" aria-selected="false" aria-controls="montage-sheet" tabindex="-1" data-montage="4"><span>04</span> Панель и контроль</button>
+          </div>
+          <div id="montage-sheet" role="tabpanel" aria-labelledby="montage-tab-0">
+            <div class="montage-toolbar">
+              <p id="montage-caption" aria-live="polite">Питание, охлаждение и управление на одном листе. Увеличьте схему, чтобы рассмотреть контакты.</p>
+              <div class="montage-tools" role="group" aria-label="Масштаб монтажного листа">
+                <button type="button" class="icon-button" data-montage-zoom="-1" aria-label="Уменьшить схему" disabled>−</button>
+                <button type="button" class="fit-button" id="montage-fit" title="Вписать лист">Вписано</button>
+                <button type="button" class="icon-button" data-montage-zoom="1" aria-label="Увеличить схему">+</button>
+                <a class="outline-link" id="montage-open" href="assets/montage-0.svg" target="_blank" rel="noopener">Лист SVG ↗</a>
+              </div>
+            </div>
+            <div class="montage-viewport" id="montage-viewport" role="region" tabindex="0" aria-label="Монтажный лист. Увеличьте масштаб и прокрутите, чтобы рассмотреть подписи.">
+              <img id="montage-image" src="assets/montage-0.svg" alt="Общий вид электромонтажа МК‑05 со всеми узлами" width="1840" height="1690" loading="lazy">
+            </div>
+          </div>
+          <div class="montage-note">Точка на пересечении обозначает соединение. Изображения корпусов и расположение клемм на иллюстрациях условны.</div>
+        </div>
+        <details class="technical-drawing">
+          <summary>Принципиальная схема и монтажная таблица <span>3 листа A3</span></summary>
+        <div class="circuit-grid">
+          <div class="drawing">
+            <div class="drawing-tabs" role="tablist" aria-label="Листы электрической схемы">
+              <button id="tab-1" role="tab" type="button" aria-selected="true" aria-controls="active-sheet" data-sheet="1">01 <span>Источники</span></button>
+              <button id="tab-2" role="tab" type="button" aria-selected="false" aria-controls="active-sheet" tabindex="-1" data-sheet="2">02 <span>Нагрузка</span></button>
+              <button id="tab-3" role="tab" type="button" aria-selected="false" aria-controls="active-sheet" tabindex="-1" data-sheet="3">03 <span>Сигналы</span></button>
+            </div>
+            <div id="active-sheet" role="tabpanel" aria-labelledby="tab-1">
+              <a id="sheet-link" href="assets/electrical.pdf#page=1" target="_blank" rel="noopener" aria-label="Открыть первый лист электрической схемы в PDF">
+                <img id="sheet-preview" src="assets/electrical-1.png" alt="Лист 1. Аккумуляторы и выбор источника" width="1902" height="1345" loading="lazy">
+              </a>
+            </div>
+          </div>
+          <aside class="circuit-info">
+            <p class="micro" id="sheet-no">ЛИСТ 01 / 03</p>
+            <h3 id="sheet-title">АКБ и выбор источника</h3>
+            <p id="sheet-text">Две батареи объединены параллельно. Переключатель SA1 выбирает работу от АКБ, внешнего БП или зарядку с отключённой нагрузкой.</p>
+            <dl id="sheet-facts"><div><dt>АКБ</dt><dd>12,8 В · 40 А·ч</dd></div><div><dt>Вход БП</dt><dd>15 В DC · ≥8 А</dd></div><div><dt>Заряд</dt><dd>14,2 В CC/CV · до 5 А</dd></div></dl>
+            <a class="primary-link" href="assets/electrical.pdf" target="_blank" rel="noopener">Электросхема PDF <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="assets/wiring.md" download>Монтажная таблица <span aria-hidden="true">↓</span></a>
+          </aside>
+        </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section thermal" id="airflow" aria-labelledby="airflow-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="airflow-title">Циркуляция воздуха</h2>
+          <p>Замкнутый контур в камере с препаратами. Наружный контур обдувает горячий радиатор и выпускает воздух назад. <a class="cfd-inline-link" href="#cfd">Сечения из SOLIDWORKS</a></p>
+        </div>
+        <div class="analysis-grid">
+          <div class="analysis-panel">
+            <div class="analysis-options" role="group" aria-label="Сценарий расчёта воздушного потока">
+              <button type="button" data-flow-case="upper" aria-pressed="true">Подача сверху</button>
+              <button type="button" data-flow-case="lower" aria-pressed="false">Подача снизу</button>
+              <button type="button" data-flow-case="short" aria-pressed="false">Возврат рядом</button>
+            </div>
+            <figure class="analysis-image">
+              <a id="flow-image-link" href="assets/flow-upper.png" target="_blank" rel="noopener">
+                <img id="flow-image" src="assets/flow-upper.png" width="1460" height="1150" loading="lazy" alt="Расчётная карта потока с верхней подачей">
+              </a>
+              <figcaption id="flow-caption" aria-live="polite">Верхняя подача вдоль крышки, возврат по нижнему каналу.</figcaption>
+            </figure>
+          </div>
+          <article class="analysis-aside">
+            <h3>Под крышку, затем обратно снизу</h3>
+            <ol class="air-route">
+              <li>Радиатор охлаждает воздух, вентилятор подаёт его к передней стенке по верхнему каналу.</li>
+              <li>У передней стенки поток разворачивается. Воздух омывает загрузку через зазоры и перфорацию корзины.</li>
+              <li>Нижний зазор возвращает воздух к радиатору. Перегородка разносит забор и выпуск.</li>
+            </ol>
+            <p>На обеих сетках разнесённые отверстия омывают загрузку лучше. Подача сверху и снизу дала близкие результаты. Для компоновки выбрана верхняя подача с возвратом под корзиной.</p>
+            <button type="button" class="primary-link" data-show-mode="airflow">Показать потоки в 3D <span aria-hidden="true">↗</span></button>
+            <div class="thermal-links">
+              <a class="text-link" href="assets/MK-05-Airflow-Comparison.zip" download>Карты, поля и исходные данные ↓</a>
+              <a class="text-link" href="assets/MK-05-airflow-3D.png" target="_blank" rel="noopener">Скриншот 3D-разреза ↗</a>
+            </div>
+          </article>
+        </div>
+        <div class="analysis-note">
+          <table class="metric-table" aria-label="Сравнение трёх вариантов при 6 кубометрах в час">
+            <thead><tr><th scope="col">Схема</th><th scope="col">Медиана скорости</th><th scope="col">Зона ниже 0,05 м/с</th><th scope="col">Обмен у передней стенки</th></tr></thead>
+            <tbody>
+              <tr class="chosen"><td>Сверху / снизу</td><td>0,256 м/с</td><td>10,2%</td><td>1,59 м³/ч</td></tr>
+              <tr><td>Снизу / сверху</td><td>0,247 м/с</td><td>11,4%</td><td>1,52 м³/ч</td></tr>
+              <tr><td>Оба отверстия сверху</td><td>0,010 м/с</td><td>93,3%</td><td>0,06 м³/ч</td></tr>
+            </tbody>
+          </table>
+          <p>Двумерный изотермический расчёт LBM в продольном сечении с шестью имитаторами упаковок. Во всех вариантах задан расход 6 м³/ч. Проценты относятся к свободному сечению зоны загрузки. Рабочий расход зависит от вентилятора, радиатора и корзины.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section thermal thermal-next" id="thermal" aria-labelledby="thermal-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="thermal-title">Как контейнер держит холод</h2>
+          <p>Тепло проходит через корпус и изоляцию к внутренней облицовке. При работе охлаждения модуль Пельтье переносит это тепло к наружному радиатору. <a class="cfd-inline-link" href="#cfd-balance">Тепловой баланс из SOLIDWORKS</a></p>
+        </div>
+        <figure class="analysis-image thermal-model">
+          <a href="assets/thermal-map.png" target="_blank" rel="noopener"><img src="assets/thermal-map.png" width="1740" height="1000" loading="lazy" alt="Температурные разрезы контейнера с крышкой, стенками камеры и узлом охлаждения"></a>
+          <figcaption>Продольный и поперечный разрезы камеры. Стрелки показывают пути тепла.</figcaption>
+        </figure>
+        <div class="thermal-grid thermal-detail">
+          <article class="analysis-aside">
+            <h3>Теплоприток и отвод</h3>
+            <div class="analysis-value">6,46 <small>Вт требуемого охлаждения</small></div>
+            <p>При +25 °C снаружи расчёт даёт 3,63 Вт через панели, 1,03 Вт через условные тепловые мосты и 1,80 Вт от внутреннего вентилятора. Требуемая температура холодной поверхности около +2,47 °C.</p>
+            <button type="button" class="primary-link" data-show-mode="heat">Показать теплоперенос в 3D <span aria-hidden="true">↗</span></button>
+          </article>
+          <article class="analysis-aside">
+            <h3>Удержание 5 ± 0,5 °C</h3>
+            <div class="analysis-value">4,53–5,42 <small>°C в зонах загрузки</small></div>
+            <p>При заданных +5 °C в среднем по зоне загрузки и расходе 6 м³/ч. До нижней границы допуска в самой холодной зоне всего 0,03 °C. Для всего контура от подачи до возврата расчёт даёт +4,08…+5,70 °C.</p>
+            <p>При выключении охлаждения модель 1,5 кг водного эквивалента даёт около 13 минут от +5 до +5,5 °C с закрытой крышкой. Диапазон для реальной загрузки и длительность работы подтверждаются стендовыми замерами.</p>
+            <div class="thermal-links">
+              <a class="text-link" href="assets/thermal-v2-results.json" download>Данные тепловой модели ↓</a>
+              <a class="text-link" href="assets/thermal-v2-method.md" download>Методика ↓</a>
+              <a class="text-link" href="assets/MK-05-heat-3D.png" target="_blank" rel="noopener">Скриншот 3D-разреза ↗</a>
+            </div>
+          </article>
+        </div>
+        <details class="technical-drawing baseline">
+          <summary>Исходный расчёт ограждения в SOLIDWORKS Flow Simulation</summary>
+        <div class="thermal-grid thermal-simulation">
+          <figure class="thermal-figure">
+            <a href="assets/thermal-section.png" target="_blank" rel="noopener" aria-label="Открыть температурное сечение в полном размере">
+              <img src="assets/thermal-section.png" width="1160" height="740" loading="lazy" alt="Горизонтальное сечение стенок на высоте 133 мм. Цветовые ячейки показывают температуры из расчётного поля.">
+            </a>
+          </figure>
+          <article class="thermal-card thermal-method">
+            <h3>Теплоприток через ограждение</h3>
+            <div class="thermal-result"><strong>≈4,5</strong> <span>Вт</span></div>
+            <p>Интеграл теплового потока из результатов Flow Simulation. Температуры стенок заданы на поверхностях.</p>
+            <dl>
+              <div><dt>Наружная / внутренняя поверхность</dt><dd>+25 / +5 °C</dd></div>
+              <div><dt>Эквивалентная стенка</dt><dd>45 мм · 0,03101 Вт/(м·К)</dd></div>
+              <div><dt>Расчётная сетка</dt><dd>33 280 ячеек</dd></div>
+            </dl>
+            <div class="thermal-links">
+              <a class="primary-link" href="assets/MK-05-Flow-Simulation.zip" download>Файлы расчёта Flow Simulation <span aria-hidden="true">↓</span></a>
+              <a class="text-link" href="assets/flow-temperature-section.csv" download>Температуры сечения (CSV) <span aria-hidden="true">↓</span></a>
+            </div>
+          </article>
+        </div>
+        <div class="thermal-grid">
+          <article class="thermal-card">
+            <h3>Аналитическая оценка изоляции</h3>
+            <div class="thermal-result"><strong>5,22</strong> <span>Вт</span></div>
+            <p>При +25 °C снаружи и PIR/PUR толщиной 40 мм с теплопроводностью 0,028 Вт/(м·К).</p>
+            <dl class="thermal-bars" aria-label="Теплоприток при трёх наружных температурах">
+              <div><dt>+23 °C</dt><dd><span class="thermal-bar" style="--bar:67.1%" aria-hidden="true"></span><b>4,70 Вт</b></dd></div>
+              <div class="thermal-nominal"><dt>+25 °C</dt><dd><span class="thermal-bar" style="--bar:74.6%" aria-hidden="true"></span><b>5,22 Вт</b></dd></div>
+              <div><dt>+27 °C</dt><dd><span class="thermal-bar" style="--bar:82%" aria-hidden="true"></span><b>5,74 Вт</b></dd></div>
+            </dl>
+          </article>
+          <article class="thermal-card thermal-method">
+            <h3>Условия и допущения</h3>
+            <dl>
+              <div><dt>Внутренний размер камеры</dt><dd>234 × 225 × 160 мм</dd></div>
+              <div><dt>Полезная зона загрузки</dt><dd>≈5,00 л</dd></div>
+              <div><dt>Режим</dt><dd>Стационарный</dd></div>
+              <div><dt>Метод для трёх температур</dt><dd>Теплопроводность через шесть панелей</dd></div>
+            </dl>
+            <p>Граничные температуры поверхностей фиксированы. Этот сценарий оценивает теплопроводность ограждения.</p>
+            <div class="thermal-links">
+              <a class="primary-link" href="assets/thermal-report.pdf" target="_blank" rel="noopener">Тепловой отчёт <span aria-hidden="true">↗</span></a>
+              <a class="text-link" href="assets/thermal-balance.csv" download>Аналитическая оценка (CSV) <span aria-hidden="true">↓</span></a>
+            </div>
+          </article>
+        </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section thermal thermal-next cfd" id="cfd" aria-labelledby="cfd-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="cfd-title">Воздух и тепло в камере</h2>
+          <p>Трёхмерный стационарный расчёт в SOLIDWORKS Flow Simulation 2026. Воздух подаётся при 4,08 °C и 6 м³/ч. Наружный воздух — 25 °C.</p>
+        </div>
+        <dl class="cfd-metrics">
+          <div><dt>Средняя температура воздуха</dt><dd>5,43 <span>°C</span></dd></div>
+          <div><dt>Максимум у верхней кромки</dt><dd>12,80 <span>°C</span></dd></div>
+          <div><dt>Теплоприток к воздуху</dt><dd>2,679 <span>Вт</span></dd></div>
+          <div><dt>Невязка теплового баланса</dt><dd>0,010 <span>Вт</span></dd></div>
+        </dl>
+        <div class="cfd-grid">
+          <figure class="analysis-panel analysis-image cfd-figure">
+            <a class="cfd-velocity-view" href="assets/cht-20261129/velocity-mesh-5.jpg" target="_blank" rel="noopener" aria-label="Открыть полный снимок карты скорости из SOLIDWORKS"><img src="assets/cht-20261129/velocity-mesh-5.jpg" width="1626" height="915" loading="lazy" alt="Сечение камеры в SOLIDWORKS, цветовая шкала скорости в метрах в секунду и векторы движения воздуха"></a>
+            <figcaption><strong>Скорость и направление воздуха</strong>Продольное сечение X = 247,5 мм на сетке 5. Видны струя вдоль стенки, поворот у дна и область меньших скоростей в центре.</figcaption>
+          </figure>
+          <figure class="analysis-panel analysis-image cfd-figure">
+            <a href="assets/cht-20261129/temperature-extrema.png" target="_blank" rel="noopener"><img src="assets/cht-20261129/temperature-extrema.png" width="1524" height="1011" loading="lazy" alt="Изометрия камеры с температурным сечением и маркерами минимума 4,08 °C и максимума 12,80 °C"></a>
+            <figcaption><strong>Температура воздуха</strong>Сетка 5. Красный маркер показывает глобальный максимум у верхней боковой кромки, вне центрального сечения.</figcaption>
+          </figure>
+        </div>
+
+        <div class="cfd-heading" id="cfd-balance">
+          <h3>Тепловой баланс воздуха</h3>
+          <p>В камеру поступают 2,679 Вт, а через отверстия воздух уносит 2,689 Вт. Невязка составляет около 0,4%. Массовый расход на входе и выходе по модулю равен 2,122 г/с.</p>
+        </div>
+        <div class="cfd-grid">
+          <figure class="analysis-panel analysis-image cfd-figure">
+            <a href="assets/cht-20261129/heat-balance.png" target="_blank" rel="noopener"><img src="assets/cht-20261129/heat-balance.png" width="732" height="492" loading="lazy" alt="Диаграммы SOLIDWORKS, входящий тепловой поток 2,679 Вт и исходящий тепловой поток 2,689 Вт"></a>
+            <figcaption><strong>Входящий и исходящий потоки</strong>Диаграммы Flow Simulation для воздушной области на сетке 5.</figcaption>
+          </figure>
+          <article class="analysis-aside cfd-method">
+            <h3>Условия расчёта</h3>
+            <dl>
+              <div><dt>Стенка снаружи внутрь</dt><dd>ABS 3 мм, PIR 40 мм, PP 2 мм</dd></div>
+              <div><dt>Теплопроводность PIR</dt><dd>0,028 Вт/(м·К)</dd></div>
+              <div><dt>Теплоотдача снаружи</dt><dd>8 Вт/(м²·К)</dd></div>
+              <div><dt>Статическое давление на выходе</dt><dd>101 325 Па</dd></div>
+              <div><dt>Средняя температура на выходе</dt><dd>5,34 °C</dd></div>
+            </dl>
+            <p>Исследование описывает воздух и стенки камеры при заданных условиях. Температуру груза и характеристики холодильного контура проверяют отдельно.</p>
+          </article>
+        </div>
+
+        <div class="cfd-heading">
+          <h3>Сходимость и влияние сетки</h3>
+          <p>Все четыре цели достигли критериев решателя в обоих прогонах. При измельчении сетки средняя температура воздуха изменилась на 0,05 °C, максимальная — на 0,22 °C.</p>
+        </div>
+        <div class="cfd-grid">
+          <figure class="analysis-panel analysis-image cfd-figure">
+            <a href="assets/cht-20261129/temperature-convergence.png" target="_blank" rel="noopener"><img src="assets/cht-20261129/temperature-convergence.png" width="1176" height="980" loading="lazy" alt="Средняя и максимальная температура воздуха по итерациям на сетках 4 и 5"></a>
+            <figcaption><strong>Сходимость температур</strong>Истории двух температурных целей из файлов решателя.</figcaption>
+          </figure>
+          <figure class="analysis-panel analysis-image cfd-figure">
+            <a href="assets/cht-20261129/mass-convergence.png" target="_blank" rel="noopener"><img src="assets/cht-20261129/mass-convergence.png" width="1176" height="980" loading="lazy" alt="Массовые расходы подачи и возврата по итерациям на сетках 4 и 5"></a>
+            <figcaption><strong>Сходимость массового расхода</strong>Для сравнения входа и выхода на графике показан модуль расхода. В CSV сохранены знаки.</figcaption>
+          </figure>
+        </div>
+        <div class="cfd-table" role="region" tabindex="0" aria-label="Сравнение результатов двух расчётных сеток">
+          <table class="metric-table">
+            <thead><tr><th scope="col">Показатель</th><th scope="col">Сетка 4</th><th scope="col">Сетка 5</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Всего ячеек</th><td>357 590</td><td>838 056</td></tr>
+              <tr><th scope="row">Ячеек в воздухе</th><td>192 200</td><td>517 892</td></tr>
+              <tr><th scope="row">Итерации</th><td>199</td><td>270</td></tr>
+              <tr><th scope="row">Средняя температура воздуха</th><td>5,480 °C</td><td>5,431 °C</td></tr>
+              <tr><th scope="row">Максимальная температура воздуха</th><td>13,027 °C</td><td>12,803 °C</td></tr>
+              <tr><th scope="row">Теплоприток от стенок к воздуху</th><td>2,636 Вт</td><td>2,679 Вт</td></tr>
+              <tr><th scope="row">Чистый отвод тепла через отверстия</th><td>2,628 Вт</td><td>2,689 Вт</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="thermal-links">
+          <a class="outline-link" href="assets/cht-20261129/statistics.csv" download>Статистика расчёта (CSV)</a>
+          <a class="outline-link" href="assets/cht-20261129/convergence.csv" download>Истории сходимости (CSV)</a>
+          <a class="text-link" href="assets/cht-20261129/velocity-mesh-4.png" target="_blank" rel="noopener">Карта скорости на сетке 4</a>
+          <a class="text-link" href="assets/cht-20261129/solvers-view.jpg" target="_blank" rel="noopener">Окно проекта в SOLIDWORKS</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light" id="battery" aria-labelledby="battery-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="battery-title">Аккумуляторы и стоимость</h2>
+          <p>Сравнение для двух одинаковых батарей LiFePO₄. В проекте они стоят в симметричных боковых отсеках и питают шину 12,8 В.</p>
+        </div>
+        <div class="battery-grid">
+          <article class="battery-option">
+            <h3>Готовая пара с BMS</h3>
+            <strong class="battery-price">5 950 <small>₽</small></strong>
+            <p>Две батареи KangChun по 20 А·ч. Цена карточки с другими банками 2 975 ₽ за модуль.</p>
+            <dl>
+              <div><dt>Проектный номинал пары</dt><dd>40 А·ч · 512 Вт·ч при 12,8 В</dd></div>
+              <div><dt>Место в каждом отсеке</dt><dd>82,5 × 195 × 195 мм</dd></div>
+            </dl>
+            <p>Совместимость KangChun требует подтверждения габаритов, ёмкости, тока BMS, параллельной работы и зарядного профиля. Паспортный ориентир для примерки — Gelbert 0000172 с габаритом 180 × 76 × 170 мм, BMS 20 А и разрешённой параллельной работой. Для Gelbert нужно согласовать зарядник с его паспортными 14,6 В.</p>
+            <div class="thermal-links">
+              <a class="text-link" href="https://www.ozon.ru/product/novyy-2026-lifepo4-12v-20ah-akkumulyator-s-bms-dlya-solnechnyh-paneley-invertora-i-eholota-5914652350/" target="_blank" rel="noopener">Карточка готовой АКБ на Ozon ↗</a>
+              <a class="text-link" href="https://opteltreco.ru/upload/iblock/09d/jcojonugok9lsa6b7o3mbgnvt9zem3q1.pdf" target="_blank" rel="noopener">Паспорт Gelbert ↗</a>
+            </div>
+          </article>
+          <article class="battery-option">
+            <h3>Две сборки из 18650</h3>
+            <strong class="battery-price">от 24 102 <small>₽</small></strong>
+            <p>20 упаковок по 4 ячейки за 991 ₽ и две BMS по 2 141 ₽. Корпуса, соединители, изоляция, крепёж, инструмент, работа и доставка увеличат сумму. Наличие всех 20 упаковок уточняется при заказе.</p>
+            <dl>
+              <div><dt>Схема каждой сборки</dt><dd>4S10P · 40 ячеек · 12,8 В</dd></div>
+              <div><dt>Ячейка JGNE JGCFR18650-2200</dt><dd>LiFePO₄ · 3,2 В · 2,2 А·ч ном. / 2,1 А·ч мин.</dd></div>
+              <div><dt>Паспорт ячейки</dt><dd>≤18,6 × 65,5 мм · заряд 3,65 В · стандартный разряд 0,44 А</dd></div>
+              <div><dt>Ёмкость одной сборки</dt><dd>22 А·ч ном. · 21 А·ч мин.</dd></div>
+              <div><dt>Защита</dt><dd>4S LiFePO₄ · JBD 30 А с балансировкой · по одной на модуль</dd></div>
+            </dl>
+            <div class="thermal-links">
+              <a class="text-link" href="https://www.ozon.ru/product/4-sht-akkumulyator-18650-lifepo4-2200mach-3-2v-jgne-litiy-zhelezo-fosfatnyy-3958409167/" target="_blank" rel="noopener">Ячейки на Ozon ↗</a>
+              <a class="text-link" href="https://www.ozon.ru/product/jbd-smart-bms-lifepo4-4s-30-a-bluetooth-s-funktsiey-balansirovki-uart-rs485-1690698671/" target="_blank" rel="noopener">BMS на Ozon ↗</a>
+              <a class="text-link" href="https://www.li-force.ru/uploads/entity/06-2-2200.pdf" target="_blank" rel="noopener">Паспорт ячейки ↗</a>
+            </div>
+          </article>
+        </div>
+        <div class="battery-bottom">
+          <p><b>По этим карточкам выгоднее готовая пара.</b> Разница составляет 18 152 ₽ уже на уровне ячеек и BMS. Снимки публичных карточек Ozon проверены 22.11.2026. Итог зависит от города, скидок и доступного количества.</p>
+          <p><b>Энергетический расчёт на 6 часов.</b> При условной нагрузке 50,6 Вт потребуется около 304 Вт·ч. При 80% используемой энергии пара должна давать около 29,7 А·ч номинально. С 64 ячейками в двух блоках 4S8P получится 33,6 А·ч по минимальной паспортной ёмкости. Номинал на пару можно снижать после измерений нагрузки и автономности.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section light" id="specs" aria-labelledby="specs-title">
+      <div class="wrap spec-grid">
+        <div>
+          <p class="section-kicker"><span></span> СПЕЦИФИКАЦИЯ</p>
+          <h2 id="specs-title">Проектные<br>характеристики</h2>
+          <p class="spec-copy">Температурный режим и автономность подлежат проверке на стенде с предварительно охлаждённым имитатором груза.</p>
+          <div class="spec-links">
+            <a class="text-link" href="assets/drawing.pdf" target="_blank" rel="noopener">Компоновочный чертёж <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="assets/cad.md" download>Координаты для 3D-модели <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <dl class="spec-table">
+          <div><dt>Габарит в закрытом положении</dt><dd>495 × 395 × 270 мм</dd></div>
+          <div><dt>Свободная зона загрузки</dt><dd>230 × 161 × 135 мм</dd></div>
+          <div><dt>Теплоизоляция стенок, дна и крышки</dt><dd>40 мм PIR/PUR</dd></div>
+          <div><dt>Целевая температура</dt><dd>5 ± 0,5 °C</dd></div>
+          <div><dt>Целевая автономность</dt><dd>до 6 часов</dd></div>
+          <div><dt>Предельная масса без груза</dt><dd>≤ 10 кг</dd></div>
+          <div><dt>Расчётная масса сборки</dt><dd>8,48 кг</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><strong>МК–05</strong><span>Медицинский контейнер с термоэлектрическим охлаждением</span><a href="#top">Наверх ↑</a></div></footer>
+</body>
+</html>
