@@ -1,0 +1,35 @@
+.cfd-inline-link { color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+.cfd { scroll-margin-top: 4.5rem; }
+.cfd-metrics, .cfd-grid { display: grid; gap: 1rem; }
+.cfd-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0 0 1.25rem; }
+.cfd-metrics > div { border-top: 1px solid #52716b; padding: .8rem .25rem 0; }
+.cfd-metrics dt { color: var(--muted); font-size: .875rem; }
+.cfd-metrics dd { margin-top: .25rem; color: var(--accent); font: 650 clamp(1.65rem, 3vw, 2.85rem)/1.15 var(--font); font-variant-numeric: tabular-nums; }
+.cfd-metrics dd span { font-size: .58em; }
+.cfd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+.cfd-figure > a { display: grid; place-items: center; background: #e7ebe7; }
+.cfd-figure img { height: auto; width: 100%; }
+.cfd-velocity-view { position: relative; aspect-ratio: 900 / 700; overflow: hidden; }
+.cfd-velocity-view img { position: absolute; width: 180.667%; max-width: none; left: -56.667%; top: -20%; }
+.cfd-figure figcaption { font-size: .925rem; }
+.cfd-figure figcaption strong { display: block; color: var(--text); font-size: 1rem; margin-bottom: .25rem; }
+.cfd-heading { margin: 2.7rem 0 1rem; scroll-margin-top: 4.5rem; }
+.cfd-heading h3 { font-size: clamp(1.55rem, 3vw, 2.35rem); letter-spacing: -.035em; }
+.cfd-heading p { color: var(--muted); margin-top: .4rem; max-width: 46rem; }
+.cfd-method dl { margin-top: .8rem; }
+.cfd-method dl > div { display: flex; justify-content: space-between; gap: .75rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.cfd-method dt { color: var(--muted); }
+.cfd-method dd { text-align: right; }
+.cfd-table { overflow-x: auto; margin-top: 1rem; }
+.cfd-table th[scope="row"] { text-align: left; font-weight: 500; }
+.cfd-table td, .cfd-table th { font-size: .875rem; }
+.cfd-table td { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cfd a:focus-visible, .cfd-table:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 740px) {
+  .cfd-grid { grid-template-columns: 1fr; }
+  .cfd-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 590px) {
+  .top-inner nav { flex-wrap: wrap; justify-content: flex-start; column-gap: .8rem; }
+}
